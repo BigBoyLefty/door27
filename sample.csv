@@ -1,0 +1,9 @@
+address,status,date,after,note
+27 Demo Street,follow up,2026-06-13,14:00,Quoted $350. Come back after 2.
+34 Example Lane,follow up,2026-06-13,10:00,"Outside only, including garage"
+11 Sample Drive,follow up,2026-06-12,,Reschedule
+11 Sample Dr.,follow up,2026-06-20,,Back from vacation
+100 Example Street,do not knock,,,
+100 Example St,follow up,2026-06-13,,Duplicate record
+13 Sample Dr,booked,,,
+4 Sample Ct,follow up,2026-06-12,15:00,Check before coming back.

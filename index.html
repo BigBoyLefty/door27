@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'none'">
+<title>Door 27 · Follow-up list</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#17372d;font:16px/1.4 system-ui,sans-serif}
+main{width:min(740px,92%);margin:0 auto 60px}
+header,.line,.row,.tools,.brand{display:flex;align-items:center;gap:12px}
+header,.line,.row{justify-content:space-between}
+header{padding:24px 0 18px;border-bottom:1px solid #c5d0c9}
+.brand{font-weight:800;font-size:23px;letter-spacing:-1px;gap:8px}
+small,.tag,footer{font-size:13px;color:#4b655a}
+h1{font-size:clamp(33px,6vw,54px);line-height:1.05;letter-spacing:-.055em;margin:32px 0 10px}
+p{margin:6px 0 16px;color:#416458}
+button,input,.button{font:inherit;color:inherit;border:1px solid #b8c9c0;padding:10px 14px;min-height:44px;cursor:pointer;border-radius:10px;background:white}
+button,.button{font-weight:650;font-size:14px}
+button:hover,.button:hover{border-color:#155541}
+.primary{background:#13543f;color:white;border-color:#13543f}
+.tools,.line{flex-wrap:wrap}
+.tools{margin:20px 0 24px;gap:8px}
+#file{position:absolute;clip-path:inset(100%);height:1px;width:1px;min-height:0;padding:0}
+#file:focus-visible+label{outline:3px solid #d26727}
+.tag{display:inline-block;border:1px solid #cbd5ca;border-radius:25px;padding:4px 10px;overflow-wrap:anywhere;max-width:100%}
+section{background:white;border-radius:18px;border:1px solid #d9dfd7;padding:20px;margin-top:12px}
+h2{font-size:22px;letter-spacing:-.7px;margin:0}
+.row{padding:16px 0;border-top:1px solid #e4e9e2;align-items:flex-start;break-inside:avoid}
+.row:last-child{padding-bottom:2px}
+.row>div{min-width:0;overflow-wrap:anywhere}
+.row span{display:block;font-size:15px;color:#456358;margin-top:3px;white-space:pre-line}
+.row time{color:#23634d;font-size:13px;flex-shrink:0;padding:4px 8px;background:#e7f5ec;border-radius:6px}
+.row time.late{background:#fff0d9;color:#904315}
+#stats{font-size:14px;margin:14px 0 18px}
+#problem{color:#992e22}
+summary{cursor:pointer;font-weight:600}
+details{margin:20px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+footer{border-top:1px solid #c5d0c9;padding-top:14px}
+#day{max-width:100%;font-size:16px}
+@media(max-width:500px){section{padding:14px}.row{gap:8px}header{padding:15px 0}h1{margin-top:23px}#day{padding:8px}.tools{margin-bottom:16px}.brand{font-size:21px}.row span{font-size:14px}}
+@media print{body{background:white}header,.tools,.line button,details,footer,#intro{display:none}main{width:100%}h1{font-size:28px}}
+
+[hidden]{display:none!important}
+body{padding-bottom:12px}
+button:disabled{opacity:.45;cursor:default}
+#panel{padding:0;border:none;background:transparent}
+#panel>section,#panel>details{padding:18px 20px;background:#fff;border-radius:16px;margin:12px 0;border:1px solid #d9dfd7}
+#panel summary{font-size:17px}
+#panel details[open] summary{margin-bottom:13px}
+#panel #missedList{background:#fff6e8;border-color:#efd7ae;color:#774012}
+#schedule,.filters{display:flex;align-items:end;flex-wrap:wrap;gap:8px}
+.filters label,dialog label{font-size:13px;font-weight:600}
+label input,select,textarea{margin-top:5px;display:block;min-width:0;max-width:100%;font-size:16px}
+.row time{display:block;width:fit-content;margin-top:5px}
+.row button{padding:6px 12px;min-height:39px}
+#demo{background:#dff2e4;border-radius:12px;padding:14px 15px;margin-top:18px;color:#164634}
+#demo button{margin-top:8px;background:#154e40;color:white;border:0}
+#warning{color:#992e22}
+#changes{margin:4px 0;font-size:14px;color:#745013}
+dialog{border:none;border-radius:18px;color:#153d32;width:min(440px,94%);padding:22px}
+dialog::backdrop{background:#001d1888}
+dialog label{display:block;margin-top:14px}
+dialog input,select,textarea{background:#fff;width:100%;font-family:inherit;border:1px solid #b8c9c0;color:inherit;padding:10px;border-radius:9px}
+#schedule label{flex:1;min-width:135px}
+dialog .tools{margin:12px 0 0}
+#undo{margin-left:auto}
+#panel .row time{color:#145139}
+#intro{margin-bottom:10px}
+.filters{margin-top:12px}
+#clock,#day{padding:9px}
+@media(max-width:530px){#panel>section,#panel>details{padding:15px}.tools{gap:6px}.tools button,.button{padding:8px 11px}#undo{margin-left:0}.filters{gap:6px}.filters input{min-height:44px}#day,#clock,#now{padding:8px 6px}#now{font-size:13px}#schedule label{min-width:112px}}
+@media print{#demo,#panel details,.row button,#now,#changes{display:none}#panel>section{border:none;padding:0}}
+</style>
+<body>
+<main>
+<header><div class="brand"><svg aria-hidden="true" width="32" height="36" viewBox="0 0 32 36" fill="none"><path d="M4 33V4h23v29M1 33h30" stroke="#155541" stroke-width="2.6" stroke-linejoin="round"/><path d="M7 6h17v26H7z" fill="#155541"/><circle cx="20" cy="20" r="2" fill="#ffe475"/></svg>Door 27</div><small>Works offline</small></header>
+<h1>Who asked you back?</h1>
+<p id="intro">Log a visit or open your spreadsheet to plan the next stop.</p>
+<div class="tools">
+<button id="add" class="primary">+ Log visit</button>
+<input type="file" id="file" accept=".csv,text/csv" aria-label="Open CSV"><label class="button" for="file">Open CSV</label>
+<button id="save">Save CSV</button><button id="undo">Undo</button>
+</div>
+<p id="changes" role="status"></p>
+<div class="line"><span class="tag" id="source"></span><button id="reset">Start empty</button></div>
+<div class="filters">
+<label>List date<input id="day" type="date"></label>
+<label>As of<input id="clock" type="time"></label>
+<button id="now">Use now</button></div>
+<div id="demo">The homeowner at 27 Demo Street asked you to come back at 2. See what changes in one minute.<br><button id="next">Jump to Saturday at 2 pm</button></div>
+<p id="problem" role="alert"></p>
+<div id="panel">
+<section>
+<h2 id="heading" aria-live="polite"></h2>
+<p id="stats"></p><div id="rows"></div>
+</section>
+<details id="futureList"><summary id="futureCount"></summary><div id="later"></div></details>
+<details id="missedList"><summary id="missedCount"></summary><p>The requested day has passed. Confirm before heading over.</p><div id="missed"></div></details>
+</div>
+<div class="tools"><button id="print">Print ready list</button><button id="example">Reset to sample</button></div>
+<details><summary>Using your own spreadsheet</summary>
+<p>Keep one row per visit, oldest first. Save a CSV with these column names.</p>
+<code>address,status,date,after,note<br>27 Demo St,follow up,2026-06-13,14:00,Quote</code>
+<p>Use <b>follow up</b> with a return date, or choose <b>booked</b>, <b>closed</b> or <b>do not knock</b>. The optional after field uses 24-hour time. Times in notes are ignored. Use the same address and unit format each time. Opt-outs override other visits.</p>
+<p>Use Save CSV to keep your changes. This exports all visits with the five columns above. Keep the original spreadsheet if it has extra columns.</p>
+</details>
+<footer>Records stay in this tab until you export them. Verify addresses and opt-outs before visiting. Pick “Use now” to refresh the time.</footer>
+</main>
+<dialog id="edit" aria-labelledby="editorTitle">
+<form id="entry" autocomplete="off">
+<h2 id="editorTitle">Log a visit</h2>
+<label>Address, including unit<input id="address" required maxlength="250" placeholder="27 Demo St"></label>
+<label>Outcome<select id="status"><option value="follow up">Follow up</option><option value="booked">Booked</option><option value="closed">Closed</option><option value="do not knock">Do not knock</option></select></label>
+<div id="schedule"><label>Return on<input id="returnDay" type="date" required></label><label>After (optional)<input id="after" type="time"></label></div>
+<label>Notes<textarea id="note" rows="3" placeholder="Quote, instructions or details"></textarea></label>
+<p id="warning" role="alert"></p>
+<div class="tools"><button type="submit" class="primary">Add to log</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+</dialog>
+<script src="./door27.js"></script>
+<script>const sampleText="address,status,date,after,note\n27 Demo Street,follow up,2026-06-13,14:00,Quoted $350. Come back after 2.\n34 Example Lane,follow up,2026-06-13,10:00,\"Outside only, including garage\"\n11 Sample Drive,follow up,2026-06-12,,Reschedule\n11 Sample Dr.,follow up,2026-06-20,,Back from vacation\n100 Example Street,do not knock,,,\n100 Example St,follow up,2026-06-13,,Duplicate record\n13 Sample Dr,booked,,,\n4 Sample Ct,follow up,2026-06-12,15:00,Check before coming back.\n";</script>
+<script src="./viewer.js"></script>
+</body></html>
