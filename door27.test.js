@@ -114,3 +114,51 @@ test('bundled demo matches the documented walkthrough', () => {
   assert.equal(b.due[1].address,'27 Demo Street');
   assert.equal(plan(rows,'2026-06-14','14:00').missed.length,3);
 });
+
+const {suggestReturn} = require('./door27.js');
+const friday = '2026-06-12';
+const saturday = '2026-06-13';
+const picks = (note, day = friday) => suggestReturn(note,day).options;
+test('keeps both AM and PM when dictation leaves out the time of day', () => {
+  const choices = [{date:saturday,after:'02:00'}, {date:saturday,after:'14:00'}];
+  assert.deepEqual(picks('Quoted $350, come back Saturday after 2.'), choices);
+  assert.deepEqual(picks('Saturday after two'),choices);
+  assert.deepEqual(picks('Tomorrow at 12:30').map(r=>r.after),['00:30','12:30']);
+});
+test('reads explicit times from typed and dictated notes', () => {
+  for (const note of ['Come back Saturday after 2 p.m.', 'tomorrow at two PM', 'Saturday 14:00']) {
+    assert.deepEqual(picks(note),[{date:saturday,after:'14:00'}]);
+  }
+  assert.equal(picks('tomorrow 12 am')[0].after,'00:00');
+  assert.equal(picks('today at noon')[0].after,'12:00');
+  assert.equal(picks('tomorrow 12:20pm')[0].after,'12:20');
+  assert.equal(picks('tomorrow 00:35')[0].after,'00:35');
+  assert.deepEqual(picks('come back Saturday'),[{date:saturday,after:''}]);
+});
+test('uses the list date, including today and leap year boundaries', () => {
+  assert.equal(picks('Friday')[0].date,friday);
+  assert.equal(picks('Friday',saturday)[0].date,'2026-06-19');
+  assert.equal(picks('tomorrow','2028-02-28')[0].date,'2028-02-29');
+  assert.equal(picks('tomorrow','2026-12-31')[0].date,'2027-01-01');
+  assert.equal(picks('tomorrow','2026-03-08')[0].date,'2026-03-09');
+  assert.throws(()=>picks('tomorrow','invalid'),/list date/);
+});
+test('asks for manual entry on uncertain dates, negatives and unsupported times', () => {
+  for (const note of ['Do not knock Saturday', 'Don’t come back until Saturday', 'Maybe Friday', 'Tomorrow?',
+    'Thursday or Friday', 'tomorrow 2-3', 'today 27:00', 'tomorrow after 13 pm', 'at 5 pm Saturday',
+    'next Saturday', 'Saturday 2:90', 'Saturday before noon', 'Friday after 12:30 pm and 3 pm']) {
+    assert.deepEqual(picks(note),[],note);
+    assert.ok(suggestReturn(note,friday).reason,note);
+  }
+});
+test('suggestions do not override stored dates, outcomes or opt-outs', () => {
+  const row = {...visit('27 Demo Street','follow up','2026-06-22'),note:'come back tomorrow after 2pm'};
+  const copy = {...row};
+  const suggestion = picks(row.note)[0];
+  assert.deepEqual(row,copy);
+  assert.equal(plan([row],saturday).due.length,0);
+  const accepted = {...row,...suggestion};
+  assert.equal(plan([accepted],saturday,'13:59').due.length,0);
+  assert.equal(plan([accepted],saturday,'14:00').due.length,1);
+  assert.equal(plan([visit('27 Demo St','do not knock'),accepted],saturday).due.length,0);
+});

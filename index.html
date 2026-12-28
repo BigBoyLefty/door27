@@ -65,6 +65,11 @@ dialog label{display:block;margin-top:14px}
 dialog input,select,textarea{background:#fff;width:100%;font-family:inherit;border:1px solid #b8c9c0;color:inherit;padding:10px;border-radius:9px}
 #schedule label{flex:1;min-width:135px}
 dialog .tools{margin:12px 0 0}
+#suggestions{margin-top:10px;color:#345444;font-size:14px}
+#suggestions button{background:#e7f5ec;color:#13543f;border-color:#a7ceb9;margin:6px 6px 0 0}
+#suggestions span{display:block}
+#reviewTime{font-size:14px;margin-top:8px}
+dialog{max-height:92dvh;overflow:auto}
 #undo{margin-left:auto}
 #panel .row time{color:#145139}
 #intro{margin-bottom:10px}
@@ -103,7 +108,7 @@ dialog .tools{margin:12px 0 0}
 <details><summary>Using your own spreadsheet</summary>
 <p>Keep one row per visit, oldest first. Save a CSV with these column names.</p>
 <code>address,status,date,after,note<br>27 Demo St,follow up,2026-06-13,14:00,Quote</code>
-<p>Use <b>follow up</b> with a return date, or choose <b>booked</b>, <b>closed</b> or <b>do not knock</b>. The optional after field uses 24-hour time. Times in notes are ignored. Use the same address and unit format each time. Opt-outs override other visits.</p>
+<p>Use <b>follow up</b> with a return date, or choose <b>booked</b>, <b>closed</b> or <b>do not knock</b>. The optional after field uses 24-hour time. Imported notes never change your schedule. Use the same address and unit format each time. Opt-outs override other visits.</p>
 <p>Use Save CSV to keep your changes. This exports all visits with the five columns above. Keep the original spreadsheet if it has extra columns.</p>
 </details>
 <footer>Records stay in this tab until you export them. Verify addresses and opt-outs before visiting. Pick “Use now” to refresh the time.</footer>
@@ -113,8 +118,12 @@ dialog .tools{margin:12px 0 0}
 <h2 id="editorTitle">Log a visit</h2>
 <label>Address, including unit<input id="address" required maxlength="250" placeholder="27 Demo St"></label>
 <label>Outcome<select id="status"><option value="follow up">Follow up</option><option value="booked">Booked</option><option value="closed">Closed</option><option value="do not knock">Do not knock</option></select></label>
+<label>Notes<textarea id="note" rows="2" placeholder="Quoted $350, come back Saturday after 2"></textarea></label>
+<div id="suggestionBox">
+<button type="button" id="reviewTime">Suggest a time from notes</button>
+<div id="suggestions" role="status"></div>
+</div>
 <div id="schedule"><label>Return on<input id="returnDay" type="date" required></label><label>After (optional)<input id="after" type="time"></label></div>
-<label>Notes<textarea id="note" rows="3" placeholder="Quote, instructions or details"></textarea></label>
 <p id="warning" role="alert"></p>
 <div class="tools"><button type="submit" class="primary">Add to log</button><button type="button" id="cancel">Cancel</button></div>
 </form>

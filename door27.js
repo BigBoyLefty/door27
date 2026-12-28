@@ -62,6 +62,51 @@
     return /^([01]\d|2[0-3]):[0-5]\d$/.test(s);
   }
 
+  // Suggestions are for manual review. Imported CSV notes never affect the plan.
+  function suggestReturn(note, day) {
+    if (!validDay(day)) throw Error('Choose a valid list date first.');
+    const text = String(note ?? '').normalize('NFKC').toLowerCase()
+      .replace(/’/g, "'").replace(/\b([ap])\.\s*m\.?/g, '$1m')
+      .replace(/\s+/g, ' ').trim().replace(/[.!]+$/, '');
+    const review = reason => ({options: [], reason});
+    if (!text) return review('');
+    if (/\b(?:no|never|not|don't|dont|won't|stop|declined|cancel(?:led|ed)?|avoid|unsure|maybe|possibly|might|before|until|between|or|instead|next|if|except)\b|\?/.test(text)) {
+      return review('Check the request and set the outcome and time yourself.');
+    }
+    const names = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+    const days = text.match(/\b(?:today|tomorrow|sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/g) || [];
+    if (days.length !== 1 || /\d[/-]\d|\b(?:last|yesterday|week|month)\b/.test(text)) {
+      return review('Use one day and time, like “tomorrow after 2 pm”.');
+    }
+    const date = new Date(day + 'T00:00:00Z');
+    const token = days[0];
+    const offset = token === 'today' ? 0 : token === 'tomorrow' ? 1 :
+      (names.indexOf(token) - date.getUTCDay() + 7) % 7;
+    date.setUTCDate(date.getUTCDate() + offset);
+    const target = date.toISOString().slice(0, 10);
+    if (!validDay(target)) return review('Set the date manually.');
+    const [prefix, tail] = text.split(token);
+    if (/\d:\d|\d\s*[ap]m\b|\b(?:at|after)\s+\d/.test(prefix)) {
+      return review('Put one time after the day so the visit is clear.');
+    }
+    const when = tail.trim().replace(/^,\s*/, '').replace(/^(?:after|at)\s+/, '');
+    const result = times => ({options: times.map(after => ({date: target, after})), reason: ''});
+    if (!when) return result(['']);
+    if (when === 'noon') return result(['12:00']);
+    const words = ['one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'];
+    const numeric = when.replace(/^[a-z]+\b/, word => words.includes(word) ? String(words.indexOf(word)+1) : word);
+    const clock = /^(\d{1,2})(?::([0-5]\d))?\s*(am|pm)?$/.exec(numeric);
+    if (!clock) return review('Use a time like 2 pm or 14:30, or set it manually.');
+    const hour = Number(clock[1]), part = clock[3];
+    const asTime = hour24 => String(hour24).padStart(2,'0') + ':' + (clock[2] || '00');
+    if (hour >= 1 && hour <= 12) {
+      const am = asTime(hour % 12), pm = asTime(hour % 12 + 12);
+      return result(part ? [part === 'pm' ? pm : am] : [am, pm]);
+    }
+    if (hour <= 23 && !part && clock[2]) return result([asTime(hour)]);
+    return review('Check the hour and choose the time manually.');
+  }
+
   function plan(rows, day, time = '23:59') {
     if (!validDay(day)) throw Error('Choose a valid date.');
     if (!validTime(time)) throw Error('Choose a time using HH:MM.');
@@ -113,7 +158,7 @@
     return [columns.join(','), ...rows.map(row => columns.map(k => cell(row[k])).join(','))].join('\r\n') + '\r\n';
   }
 
-  const api = {plan, readCSV, writeCSV, hasOptOut, addressKey};
+  const api = {plan, readCSV, writeCSV, hasOptOut, addressKey, suggestReturn};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else globalThis.Door27 = api;
 })();

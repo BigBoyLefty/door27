@@ -11,6 +11,21 @@ Open **index.html** in a recent browser with the other files in the same folder.
 3. Change the date to June 14, 2026. Yesterday’s timed visits move to **Confirm a new time**.
 4. Look at the two entries for 100 Example Street in the sample CSV. Its do-not-knock request takes priority over the later duplicate.
 
+## Turn a short note into a follow-up
+
+In **Log visit**, enter an address. Type a note or use your phone keyboard’s dictation button, then select **Suggest a time from notes**.
+
+| Example | What you can choose |
+| --- | --- |
+| Quoted $350, come back Saturday after 2 | Saturday at 2 AM or 2 PM |
+| Tomorrow at two PM | The next day at 2 PM |
+| Today at noon | Today at 12 PM |
+| Maybe Thursday or Friday | Manual entry |
+
+Suggestions use the **list date**. A named weekday means its nearest occurrence, including that day. Choose a suggestion to fill the form and check it before pressing **Add to log**. Confirm the outcome yourself, especially for opt-outs. An imported note cannot schedule a visit.
+
+The parser runs locally and understands a limited set of English phrases. Door 27 never requests microphone access. Your keyboard handles dictation and may use a network connection.
+
 ## Working your own route
 
 Choose **Start empty** or **Open CSV** before logging real visits. Enter a new address with **Log visit**, or choose **Update** on a stop. Each change appends a new entry. Use **Undo** to remove the last entry added in this session. Select **Use now** to refresh the local date and time. The list is a snapshot and does not update on a timer.
@@ -48,6 +63,8 @@ console.log(writeCSV(visits));
 ```
 
 In a browser, load door27.js and use window.Door27. The plan function also accepts a plain array of visit objects. It returns due, later and missed arrays plus counts for blocked, finished and unique addresses. Omitting the time requests the whole day through 23:59. Invalid input throws an error.
+
+`suggestReturn(note, day)` takes a note and a YYYY-MM-DD reference date. It returns an object with an `options` array of candidate dates and times, and a `reason` string for manual review. Each option contains `date` and `after`. Confirm a choice before appending it to the log.
 
 ## Tests and contributions
 

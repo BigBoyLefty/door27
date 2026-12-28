@@ -21,7 +21,36 @@ function displayDate(row) {
 function updateSchedule(){
   const follow = el('status').value === 'follow up';
   el('schedule').hidden = !follow;
+  el('suggestionBox').hidden = !follow;
+  el('suggestions').replaceChildren();
   el('returnDay').disabled = el('after').disabled = !follow;
+}
+function suggest(){
+  const target=el('suggestions');
+  target.replaceChildren();
+  try {
+    const {options,reason}=Door27.suggestReturn(el('note').value,el('day').value);
+    if (!options.length) {
+      target.textContent=reason || 'Type or dictate a note like “tomorrow after 2 pm”.';
+      return;
+    }
+    const prompt=document.createElement('span');
+    prompt.textContent=options.length>1?'Choose AM or PM.':'Check the date before applying.';
+    target.append(prompt);
+    for(const {date,after} of options) {
+      const stamp=new Date(date+'T12:00:00Z');
+      const label=stamp.toLocaleDateString('en-US',{
+        weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'
+      });
+      const [hour,minute]=after.split(':');
+      const time=after ? (Number(hour)%12||12)+':'+minute+(Number(hour)<12?' AM':' PM') : 'Any time';
+      target.append(option('Use '+label+' · '+time,()=>{
+        el('returnDay').value=date;
+        el('after').value=after;
+        target.textContent='Applied to the form. Check the details before saving.';
+      }));
+    }
+  } catch(error) {target.textContent=error.message;}
 }
 function edit(row){
   el('entry').reset();
@@ -150,7 +179,9 @@ el('save').onclick=()=>{
   el('changes').textContent='Check your downloaded file before closing this tab.';
 };
 el('undo').onclick=()=>{
-  if(log.length>originalSize){log.pop();version++;dirty=true;render();}
+  if(log.length<=originalSize) return;
+  if(log.at(-1).status==='do not knock' && !window.confirm('Undo the last do-not-knock request? This can put the address back on the list.')) return;
+  log.pop();version++;dirty=true;render();
 };
 el('reset').onclick=()=>{if(confirmLoad())load([],'My visits');};
 el('example').onclick=sample;
@@ -166,6 +197,10 @@ el('print').onclick=()=>window.print();
 el('add').onclick=()=>edit();
 el('cancel').onclick=()=>el('edit').close();
 el('status').onchange=updateSchedule;
+el('reviewTime').onclick=suggest;
+for(const id of ['note','returnDay','after']){
+  el(id).oninput=()=>el('suggestions').replaceChildren();
+}
 window.addEventListener('beforeunload',event=>{
   if(dirty){event.preventDefault();event.returnValue=true;}
 });
